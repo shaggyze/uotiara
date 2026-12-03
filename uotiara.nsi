@@ -1,5 +1,5 @@
 ﻿RequestExecutionLevel admin
-!define UOSHORTVERSION        "517"
+!define UOSHORTVERSION        "518"
 !define UOLONGVERSION         "0.74.84"
 !define UOSHORTNAME           "UO Tiaras Moonshine Mod"
 !define UOVERSION             "${UOSHORTVERSION}.${UOLONGVERSION}"
@@ -151,6 +151,7 @@ Var FONTBASE ; .onSelChange baseline; dedicated so GetTime/DumpLog ($R0-$R6) can
 ;Var AutoBot
 Var NEWUOVERSION
 Var NEWMABIVERSION
+Var PROFMABIVERSION
 
 !ifdef icon
 Icon "${icon}"
@@ -10755,51 +10756,59 @@ ExecShell "open" "https://github.com/shaggyze/uotiara/releases"
 Quit
 EndNewVersion:
 
-inetc::get /NOCANCEL /SILENT "https://shaggyze.website/MABIVERSION.txt" "$TEMP\MABIVERSION.txt" /END
-FileOpen $4 "$TEMP\MABIVERSION.txt" r
-FileRead $4 $1
-FileClose $4
-Push $1
-;Call Trim
-Pop $1
-StrCpy $NEWMABIVERSION $1 "" 0
-StrCpy $R7 ".onInit Downloaded Mabinogi Version"
-Call DumpLog1
+; Fetch shaggyze.website/MABIVERSION.txt
+StrCpy $NEWMABIVERSION "0"
+Delete "$TEMP\MABIVERSION_SZ.txt"
+inetc::get /NOCANCEL /SILENT "https://shaggyze.website/MABIVERSION.txt" "$TEMP\MABIVERSION_SZ.txt" /END
+Pop $0
+${If} $0 == "OK"
+  FileOpen $4 "$TEMP\MABIVERSION_SZ.txt" r
+  ${If} $4 != 0
+    FileRead $4 $1
+    FileClose $4
+    Push $1
+    Call Trim
+    Pop $1
+    StrCpy $NEWMABIVERSION $1 "" 0
+  ${EndIf}
+${EndIf}
+Delete "$TEMP\MABIVERSION_SZ.txt"
+
+; Fetch theproffessorslaboratory.net/api.php
+StrCpy $PROFMABIVERSION "0"
+Delete "$TEMP\MABIVERSION_PROF.txt"
+inetc::post "Action=CV&buildtime=-1" "http://theproffessorslaboratory.net/api.php" "$TEMP\MABIVERSION_PROF.txt" /END
+Pop $0
+${If} $0 == "OK"
+  FileOpen $4 "$TEMP\MABIVERSION_PROF.txt" r
+  ${If} $4 != 0
+    FileRead $4 $1
+    FileClose $4
+    Push $1
+    Call Trim
+    Pop $1
+    StrCpy $PROFMABIVERSION $1 "" 0
+  ${EndIf}
+${EndIf}
+Delete "$TEMP\MABIVERSION_PROF.txt"
+
+; Compare both versions: if MABIVERSION.txt is higher, use it; otherwise use Professor's
+Push $PROFMABIVERSION
 Push $NEWMABIVERSION
-Push ${UOSHORTVERSION}
-StrCpy $R7 ".onInit  ${UOSHORTVERSION} / $NEWMABIVERSION"
-Call DumpLog1
 xtInfoPlugin::CompareVersion
 Pop $1
-${If} $1 > "-1"
-      Goto EndNewVersion2
+${If} $1 < 0
+  StrCpy $NEWMABIVERSION $PROFMABIVERSION
 ${EndIf}
-ReadRegStr $0 HKLM "${REG_UNINSTALL}" "DisplayVersion"
-StrLen $1 $0
-${If} $1 = 0
-StrCpy $0 "0.0.0.0"
-${EndIf}
-IntOp $1 $NEWMABIVERSION - 382
-nsExec::ExecToStack '"ATTRIB" -R $INSTDIR\package\uotiara_00001.it'
-SetFileAttributes "$INSTDIR\package\uotiara_00001.it" NORMAL
-Delete "$INSTDIR\package\uotiara_00001.it"
-MessageBox MB_YESNOCANCEL|MB_ICONEXCLAMATION "A newer Mabinogi version is detected V$NEWMABIVERSION($1)$\r$\nPlease wait until UO Tiara has been updated$\r$\nV$0 currently installed$\r$\nYou are running V${UOVERSION}$\r$\n$\r$\nWould you like to close the installer?$\r$\n$\r$\nClick Yes to close$\r$\nNo to continue installing$\r$\nCancel to go to site." IDNO EndNewVersion3 IDCANCEL SetupSite2
-Quit
-SetupSite2:
-ExecShell "open" "https://github.com/shaggyze/uotiara/releases"
-Quit
-EndNewVersion2:
 
-inetc::post "Action=CV&buildtime=-1" "http://theproffessorslaboratory.net/api.php" "$TEMP\MABIVERSION.txt" /END
-FileOpen $4 "$TEMP\MABIVERSION.txt" r
-FileRead $4 $1
-FileClose $4
-Push $1
-;Call Trim
-Pop $1
-StrCpy $NEWMABIVERSION $1 "" 0
-StrCpy $R7 ".onInit Downloaded Mabinogi Version"
+StrCpy $R7 ".onInit Downloaded Mabinogi Version: $NEWMABIVERSION"
 Call DumpLog1
+
+; If both sources were unreachable or returned 0, skip warning and continue
+${If} $NEWMABIVERSION == "0"
+  Goto EndNewVersion3
+${EndIf}
+
 Push $NEWMABIVERSION
 Push ${UOSHORTVERSION}
 StrCpy $R7 ".onInit  ${UOSHORTVERSION} / $NEWMABIVERSION"
@@ -10818,9 +10827,9 @@ IntOp $1 $NEWMABIVERSION - 382
 nsExec::ExecToStack '"ATTRIB" -R $INSTDIR\package\uotiara_00001.it'
 SetFileAttributes "$INSTDIR\package\uotiara_00001.it" NORMAL
 Delete "$INSTDIR\package\uotiara_00001.it"
-MessageBox MB_YESNOCANCEL|MB_ICONEXCLAMATION "A newer Mabinogi version is detected V$NEWMABIVERSION($1)$\r$\nPlease wait until UO Tiara has been updated$\r$\nV$0 currently installed$\r$\nYou are running V${UOVERSION}$\r$\n$\r$\nWould you like to close the installer?$\r$\n$\r$\nClick Yes to close$\r$\nNo to continue installing$\r$\nCancel to go to site." IDNO EndNewVersion3 IDCANCEL SetupSite3
+MessageBox MB_YESNOCANCEL|MB_ICONEXCLAMATION "A newer Mabinogi version is detected V$NEWMABIVERSION($1)$\r$\nPlease wait until UO Tiara has been updated$\r$\nV$0 currently installed$\r$\nYou are running V${UOVERSION}$\r$\n$\r$\nWould you like to close the installer?$\r$\n$\r$\nClick Yes to close$\r$\nNo to continue installing$\r$\nCancel to go to site." IDNO EndNewVersion3 IDCANCEL SetupSite2
 Quit
-SetupSite3:
+SetupSite2:
 ExecShell "open" "https://github.com/shaggyze/uotiara/releases"
 Quit
 EndNewVersion3:

@@ -46426,7 +46426,7 @@
 56437	드레스 룸의 외형 변경에서 얼굴을 무료로 바꿀 수 있는 뷰티 쿠폰이다.
 56438	드레스 룸의 외형 변경에서 입을 무료로 바꿀 수 있는 뷰티 쿠폰이다.
 56439	드레스 룸의 외형 변경에서 눈을 무료로 바꿀 수 있는 뷰티 쿠폰이다.
-56440	Hamelin Tuner (For Partner)
+56440	Hamelin's Tuner (For Partners)
 56441	A tuner used by Hamelin when tuning instruments. Your music will be far better if you play with this equipped. Only the partner seems to be able to use it.
 56442	삼하인 박스
 56443	죽은 사람의 혼이 돌아오는 삼하인을 기념하는 상자. 특별한 아이템을 얻을 수 있다.

@@ -5406,7 +5406,7 @@
 6023	A scroll that contains instructions on how to craft Maistir's Lining.
 6024	Maistir: Robe of Insight
 6025	Maistir: Maistir's Lining
-6026	Finest Silk; Hillwen Ore Crystal; Shyllien Condensed Core
+6026	Finest Silk; Hillwen Ore Essence; Shyllien Condensed Core
 6027	Finest Fabric; Finest Silk; Wool
 6028	Forgotten Mage's Gem; Finest Leather Strap; Unfading Flower
 6029	Maistir's Essence; Finest Finishing Thread
