@@ -1,5 +1,5 @@
 ﻿RequestExecutionLevel admin
-!define UOSHORTVERSION        "518"
+!define UOSHORTVERSION        "519"
 !define UOLONGVERSION         "0.74.84"
 !define UOSHORTNAME           "UO Tiaras Moonshine Mod"
 !define UOVERSION             "${UOSHORTVERSION}.${UOLONGVERSION}"
@@ -1044,8 +1044,7 @@ SectionEnd
 !macroend
 Section "Vertical Flight Speed" MOD97
 SetOutPath "$INSTDIR\data\db"
-Delete "$INSTDIR\data\db\AirCraftDesc.xml"
-;File "${srcdir}\Tiara's Moonshine Mod\data\db\AirCraftDesc.xml"
+File "${srcdir}\Tiara's Moonshine Mod\data\db\AirCraftDesc.xml"
 SectionIn 1 2
 SectionEnd
 !macro Remove_${MOD97}
