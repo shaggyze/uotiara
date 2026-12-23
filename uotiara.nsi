@@ -1,6 +1,6 @@
 ﻿RequestExecutionLevel admin
 !define UOSHORTVERSION        "519"
-!define UOLONGVERSION         "0.74.84"
+!define UOLONGVERSION         "0.74.85"
 !define UOSHORTNAME           "UO Tiaras Moonshine Mod"
 !define UOVERSION             "${UOSHORTVERSION}.${UOLONGVERSION}"
 !define UOLONGNAME            "UO Tiaras Moonshine Mod V${UOVERSION}"
